@@ -2,6 +2,8 @@
 
 An AI business analyst that interviews a founder about a vague product idea until the requirements are actually specific enough to build from, then writes the doc.
 
+**Live demo:** https://gap-finder-ruddy.vercel.app
+
 ## The Problem
 
 Client ideas start vague. "An app where freelancers track invoices" is a sentence, not a spec — it says nothing about who can see what, how payments work, what happens when something goes wrong. Someone has to turn that sentence into an actual requirements document, and today that someone is a business analyst spending hours in meetings dragging out details one at a time: who are the users, what's the data model, is there billing, what happens on errors.
@@ -136,6 +138,22 @@ Supabase Postgres
 Every table has Row Level Security **enabled with zero policies** — the anon key can read and write nothing; every request goes through the service-role client server-side, and the browser's only credential is an unguessable session UUID kept in `localStorage`. There's no user login because there's no multi-tenant data to protect beyond "don't let one visitor read another's session."
 
 The standalone Hono server in `agent/server.ts` (port 8123) is a local-dev-only convenience for exercising the agent independent of Next.js — it is not part of the deployed app. Vercel only ever runs the API routes above.
+
+## Project Structure
+
+| Path | Contents |
+|---|---|
+| `agent/graph.ts` | The state graph and its four nodes |
+| `agent/prompts.ts` | Requirement rubric and the three LLM prompts |
+| `agent/schemas.ts` | Zod schemas, category priority, round limit |
+| `agent/runner.ts` | Session orchestration, streaming and typed errors |
+| `agent/db.ts` | Supabase reads and writes |
+| `agent/model.ts` | Groq model setup |
+| `agent/server.ts` | Local-only Hono server |
+| `app/` | Interview page, `/status` page and API routes (`session`, `health`, `agent/ping`) |
+| `components/` | Idea form, chat, checklist and document views, plus shadcn/ui primitives |
+| `lib/` | Browser session hook and SSE client, API error mapping, Supabase types |
+| `supabase/migrations/` | Database schema, seed trigger and Row Level Security |
 
 ## Setup & Running Locally
 
